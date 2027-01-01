@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PebbleXO: The Tic-tac-toe Game - PebbleTap Games</title>
+  <meta name="description" content="The classic Tic-tac-toe game, with a neon twist. The classic Tic-tac-toe game with glowing neon style. Free for Android by PebbleTap Games.">
+  <meta name="theme-color" content="#050507">
+  <meta property="og:title" content="PebbleXO: The Tic-tac-toe Game - PebbleTap Games">
+  <meta property="og:description" content="The classic Tic-tac-toe game, with a neon twist.">
+  <meta property="og:image" content="icon-pebblexo.png">
+  <link rel="icon" type="image/png" href="icon-pebblexo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#050507; --card:rgba(255,255,255,.045); --border:rgba(255,255,255,.10); --text:#f4f4f7; --muted:#a8a8b8; --red:#ff1428; --red-2:#ff4a58; --deep:#8a0012; --grad:linear-gradient(135deg,#ff1428,#ff5a3c); --radius:22px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    .bg { position:fixed; inset:0; z-index:-1; overflow:hidden; }
+    .blob { position:absolute; border-radius:50%; filter:blur(100px); animation:drift 18s ease-in-out infinite alternate; }
+    .b1 { width:460px; height:460px; background:var(--red); top:-150px; left:-130px; opacity:.32; }
+    .b2 { width:360px; height:360px; background:#ff5a3c; top:40%; right:-150px; opacity:.15; animation-delay:-6s; }
+    .b3 { width:340px; height:340px; background:#b00018; bottom:-130px; left:15%; opacity:.24; animation-delay:-11s; }
+    .grid-overlay { position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px); background-size:48px 48px; mask-image:radial-gradient(ellipse at 50% 10%,#000 15%,transparent 72%); -webkit-mask-image:radial-gradient(ellipse at 50% 10%,#000 15%,transparent 72%); }
+    @keyframes drift { to { transform:translate(60px,40px) scale(1.15); } }
+    .wrap { width:min(1000px,100% - 40px); margin-inline:auto; }
+    section { padding:56px 0; }
+    header { position:sticky; top:12px; z-index:50; width:min(1100px,100% - 24px); margin:12px auto 0; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; background:rgba(14,14,18,.7); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--border); border-radius:999px; }
+    .logo { display:flex; align-items:center; gap:10px; font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.08rem; letter-spacing:-.01em; }
+    .logo em { font-style:normal; color:var(--red); }
+    .logo .brand { white-space:nowrap; }
+    .mini { flex:none; width:40px; height:40px; border-radius:13px; background:#000 url("logo.png") 56% 6% / 161% no-repeat; border:1px solid rgba(255,20,40,.55); box-shadow:0 0 18px rgba(255,20,40,.35); }
+    nav { display:flex; align-items:center; gap:6px; }
+    nav a { padding:8px 14px; border-radius:999px; font-size:.92rem; color:var(--muted); transition:.2s; }
+    nav a:hover { color:#fff; background:rgba(255,255,255,.07); }
+    nav a.pill { background:var(--grad); color:#fff; font-weight:600; box-shadow:0 6px 20px rgba(255,20,40,.35); }
+    @media (max-width:640px) { nav a.hide-m { display:none; } }
+
+    .crumbs { padding:34px 0 0; font-size:.88rem; color:var(--muted); }
+    .crumbs a:hover { color:#fff; }
+    .crumbs span { margin:0 8px; opacity:.5; }
+
+    .gh { display:grid; grid-template-columns:auto 1fr; gap:34px; align-items:center; padding:30px 0 10px; }
+    .gicon-wrap { position:relative; }
+    .gicon-wrap::before { content:""; position:absolute; inset:-14%; border-radius:50%; background:radial-gradient(circle,rgba(255,20,40,.5),transparent 68%); filter:blur(22px); animation:breathe 4s ease-in-out infinite; }
+    @keyframes breathe { 50% { transform:scale(1.15); opacity:.7; } }
+    .gicon { position:relative; display:block; width:190px; height:190px; border-radius:42px; border:1px solid var(--border); box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(255,20,40,.25); animation:float 6s ease-in-out infinite; }
+    @keyframes float { 50% { transform:translateY(-10px); } }
+    h1 { font-family:"Space Grotesk",sans-serif; font-size:clamp(2rem,6vw,3.4rem); line-height:1.08; letter-spacing:-.03em; margin-bottom:10px; }
+    .grad-text { background:linear-gradient(110deg,#fff,#ff4a58 50%,#ff1428); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .dev { color:var(--red-2); font-weight:600; font-size:.95rem; margin-bottom:10px; }
+    .tagline { color:var(--muted); font-size:1.12rem; max-width:560px; margin-bottom:18px; }
+    .tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+    .tag { display:inline-block; padding:5px 12px; border-radius:99px; font-size:.78rem; font-weight:600; background:rgba(255,255,255,.08); border:1px solid var(--border); }
+    .tag.live { color:#7dffa8; border-color:rgba(125,255,168,.35); background:rgba(125,255,168,.08); }
+
+    .stores { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+    .btn { display:inline-flex; align-items:center; gap:12px; padding:13px 22px; border-radius:16px; font-weight:600; transition:transform .2s,box-shadow .2s,background .2s; }
+    .btn small { display:block; font-size:.68rem; font-weight:500; letter-spacing:.06em; text-transform:uppercase; opacity:.85; line-height:1.2; }
+    .btn b { display:block; font-size:1.05rem; line-height:1.25; }
+    .btn .ico { font-size:1.6rem; line-height:1; }
+    .btn.primary { background:var(--grad); color:#fff; box-shadow:0 10px 30px rgba(255,20,40,.42); }
+    .btn.primary:hover { transform:translateY(-3px); box-shadow:0 16px 40px rgba(255,20,40,.55); }
+    .btn.ghost { background:var(--card); border:1px solid var(--border); }
+    .btn.ghost:hover { background:rgba(255,255,255,.1); transform:translateY(-3px); }
+    .soon-note { color:var(--muted); font-size:.85rem; margin-top:14px; }
+
+    .eyebrow { color:var(--red-2); font-size:.8rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; margin-bottom:10px; }
+    h2 { font-family:"Space Grotesk",sans-serif; font-size:clamp(1.6rem,4vw,2.3rem); letter-spacing:-.02em; line-height:1.15; margin-bottom:14px; }
+    .about { color:#d2d2e0; font-size:1.06rem; max-width:720px; }
+
+    .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:22px; }
+    .feature { padding:24px; border-radius:var(--radius); background:var(--card); border:1px solid var(--border); transition:.3s; }
+    .feature:hover { background:rgba(255,255,255,.075); transform:translateY(-4px); border-color:rgba(255,20,40,.45); }
+    .f-ico { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-size:1.3rem; margin-bottom:14px; background:rgba(255,20,40,.15); border:1px solid rgba(255,20,40,.45); }
+    .feature h3 { font-family:"Space Grotesk",sans-serif; font-size:1.05rem; margin-bottom:4px; }
+    .feature p { color:var(--muted); font-size:.92rem; }
+
+    .steps { display:grid; gap:12px; margin-top:22px; counter-reset:s; }
+    .step { display:flex; align-items:center; gap:16px; padding:18px 20px; border-radius:var(--radius); background:var(--card); border:1px solid var(--border); }
+    .step::before { counter-increment:s; content:counter(s); flex:none; width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-family:"Space Grotesk",sans-serif; font-weight:700; background:var(--grad); color:#fff; box-shadow:0 8px 20px rgba(255,20,40,.4); }
+
+    .more { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:22px; }
+    .mini-card { display:flex; align-items:center; gap:16px; padding:18px; border-radius:var(--radius); background:var(--card); border:1px solid var(--border); transition:.3s; }
+    .mini-card:hover { transform:translateY(-4px); border-color:rgba(255,20,40,.6); }
+    .mini-card img { width:64px; height:64px; border-radius:16px; flex:none; }
+    .mini-card b { font-family:"Space Grotesk",sans-serif; display:block; }
+    .mini-card span { color:var(--muted); font-size:.85rem; }
+
+    footer { border-top:1px solid var(--border); padding:34px 0 44px; margin-top:30px; }
+    .foot { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center; color:var(--muted); font-size:.9rem; }
+    .foot nav a { padding:6px 12px; }
+
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease,transform .7s ease; }
+    .reveal.in { opacity:1; transform:none; }
+    @media (max-width:700px) {
+      .gh { grid-template-columns:1fr; justify-items:center; text-align:center; gap:24px; }
+      .gicon { width:150px; height:150px; border-radius:34px; }
+      .tagline { margin-inline:auto; } .tags,.stores { justify-content:center; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .reveal { opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid-overlay"></div></div>
+
+  <header>
+    <a href="index.html" class="logo"><span class="mini"></span><span class="brand">Pebble<em>Tap</em></span></a>
+    <nav>
+      <a href="index.html" class="hide-m">Home</a>
+      <a href="index.html#games" class="hide-m">Games</a>
+      <a href="privacy.html" class="hide-m">Privacy</a>
+      <a href="mailto:pebbletapgames@gmail.com" class="pill">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a><span>/</span><a href="index.html#games">Games</a><span>/</span>PebbleXO</div>
+
+      <section class="gh" style="padding-bottom:10px">
+        <div class="gicon-wrap"><img class="gicon" src="icon-pebblexo.png" alt="PebbleXO icon" width="190" height="190"></div>
+        <div>
+          <div class="dev">PebbleTap Games</div>
+          <h1><span class="grad-text">PebbleXO: The Tic-tac-toe Game</span></h1>
+          <p class="tagline">The classic Tic-tac-toe game, with a neon twist.</p>
+          <div class="tags"><span class="tag live">● Available now</span><span class="tag">Free</span><span class="tag">Android</span><span class="tag">Contains ads</span></div>
+          <div class="stores">
+            <a class="btn primary" href="https://global.app.mi.com/details?id=com.pebbletapgames.tictactoe&amp;lo=IN&amp;la=en" target="_blank" rel="noopener noreferrer">
+              <span class="ico">📲</span><span><small>Get it on</small><b>Xiaomi GetApps</b></span>
+            </a>
+            <!-- MORE STORES: copy the block above, paste it here and change the link + store name. Example:
+            <a class="btn ghost" href="STORE-LINK" target="_blank" rel="noopener noreferrer"><span class="ico">▶</span><span><small>Get it on</small><b>Google Play</b></span></a>
+            -->
+          </div>
+          <p class="soon-note">More app stores coming soon.</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="reveal"><div class="eyebrow">About the game</div><h2>What is PebbleXO?</h2><p class="about">PebbleXO is the classic tic-tac-toe game from PebbleTap Games, with clean neon visuals and a glowing laser line when you win. Quick rounds, easy rules, and completely free to play.</p></div>
+      </section>
+
+      <section style="padding-top:10px">
+        <div class="reveal"><div class="eyebrow">Highlights</div><h2>Why you’ll like it</h2></div>
+        <div class="features"><div class="feature reveal"><div class="f-ico">❌</div><h3>Classic X and O</h3><p>The timeless 3×3 game everyone knows and loves.</p></div><div class="feature reveal"><div class="f-ico">✨</div><h3>Neon Style</h3><p>Sleek glowing visuals with a laser line for every win.</p></div><div class="feature reveal"><div class="f-ico">🆓</div><h3>Free to Play</h3><p>Download and play for free, supported by ads.</p></div><div class="feature reveal"><div class="f-ico">📱</div><h3>Light &amp; Smooth</h3><p>Built to run well on all kinds of Android phones.</p></div></div>
+      </section>
+
+      <section style="padding-top:10px">
+        <div class="reveal"><div class="eyebrow">How to play</div><h2>Easy to learn</h2></div>
+        <div class="steps"><div class="step reveal">Take turns placing your X or O on the grid.</div><div class="step reveal">Get three in a row: across, down or diagonally.</div><div class="step reveal">A glowing laser line marks the winning row.</div></div>
+      </section>
+
+      <section style="padding-top:10px">
+        <div class="reveal"><div class="eyebrow">More from PebbleTap</div><h2>Try our other games</h2></div>
+        <div class="more"><a class="mini-card reveal" href="hexadaily.html"><img src="icon-hexadaily.png" alt="HexaDaily icon" width="64" height="64" loading="lazy"><div><b>HexaDaily</b><span>View game →</span></div></a><a class="mini-card reveal" href="sortthebottles.html"><img src="icon-sortthebottles.png" alt="Sort The Bottles icon" width="64" height="64" loading="lazy"><div><b>Sort The Bottles</b><span>View game →</span></div></a></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="logo"><span class="mini" style="width:34px;height:34px"></span><span class="brand">Pebble<em>Tap</em> Games</span></div>
+      <nav><a href="privacy.html">Privacy Policy</a><a href="mailto:pebbletapgames@gmail.com">Contact</a></nav>
+      <div>© <span id="year">2027</span> PebbleTap Games. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+  </script>
+</body>
+</html>
